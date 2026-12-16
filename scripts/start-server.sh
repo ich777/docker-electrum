@@ -16,30 +16,40 @@ if [ -z "$LAT_V" ]; then
 	fi
 fi
 
+rm -rf ${DATA_DIR}/Electrum-*.tar.gz /tmp/Electrum-*.tar.gz
+
 echo "---Version Check---"
 if [ -z "$CUR_V" ]; then
 	echo "---Electrum not installed, installing---"
     cd ${DATA_DIR}
-	if wget -q -nc --show-progress --progress=bar:force:noscroll -O ${DATA_DIR}/Electrum-$LAT_V.tar.gz https://download.electrum.org/$LAT_V/Electrum-$LAT_V.tar.gz ; then
+	if wget -q -nc --show-progress --progress=bar:force:noscroll -O /tmp/Electrum-$LAT_V.tar.gz https://download.electrum.org/$LAT_V/electrum-$LAT_V.tar.gz ; then
     	echo "---Sucessfully downloaded Electrum---"
     else
-    	echo "---Something went wrong, can't download Electrum, putting container in sleep mode---"
-        sleep infinity
+    	if wget -q -nc --show-progress --progress=bar:force:noscroll -O /tmp/Electrum-$LAT_V.tar.gz https://download.electrum.org/$LAT_V/Electrum-$LAT_V.tar.gz ; then
+        	echo "---Sucessfully downloaded Electrum---"
+        else
+        	echo "---Something went wrong, can't download Electrum, putting container in sleep mode---"
+            sleep infinity
+        fi
     fi
-	tar -C ${DATA_DIR} --strip-components=1 -xf ${DATA_DIR}/Electrum-$LAT_V.tar.gz
-	rm -R ${DATA_DIR}/Electrum-$LAT_V.tar.gz
+	tar -C ${DATA_DIR} --strip-components=1 -xf /tmp/Electrum-$LAT_V.tar.gz
+	rm -R /tmp/Electrum-$LAT_V.tar.gz
 elif [ "$CUR_V" != "$LAT_V" ]; then
 	echo "---Version missmatch, installed v$CUR_V, downloading and installing latest v$LAT_V...---"
     cd ${DATA_DIR}
-	rm -R ${DATA_DIR}/*
-	if wget -q -nc --show-progress --progress=bar:force:noscroll -O ${DATA_DIR}/Electrum-$LAT_V.tar.gz https://download.electrum.org/$LAT_V/Electrum-$LAT_V.tar.gz ; then
+	if wget -q -nc --show-progress --progress=bar:force:noscroll -O /tmp/Electrum-$LAT_V.tar.gz https://download.electrum.org/$LAT_V/electrum-$LAT_V.tar.gz ; then
     	echo "---Sucessfully downloaded Electrum---"
     else
-    	echo "---Something went wrong, can't download Electrum, putting container in sleep mode---"
-        sleep infinity
+    	if wget -q -nc --show-progress --progress=bar:force:noscroll -O /tmp/Electrum-$LAT_V.tar.gz https://download.electrum.org/$LAT_V/Electrum-$LAT_V.tar.gz ; then
+        	echo "---Sucessfully downloaded Electrum---"
+        else
+        	echo "---Something went wrong, can't download Electrum, putting container in sleep mode---"
+            sleep infinity
+        fi
     fi
-	tar -C ${DATA_DIR} --strip-components=1 -xf ${DATA_DIR}/Electrum-$LAT_V.tar.gz
-	rm -R ${DATA_DIR}/Electrum-$LAT_V.tar.gz
+   	rm -R ${DATA_DIR}/*
+	tar -C ${DATA_DIR} --strip-components=1 -xf /tmp/Electrum-$LAT_V.tar.gz
+	rm -R /tmp/Electrum-$LAT_V.tar.gz
 elif [ "$CUR_V" == "$LAT_V" ]; then
 	echo "---Electrum v$CUR_V up-to-date---"
 fi
